@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovaRudno - Консультація</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --mova-blue: #59C1E0;
+            --mova-pink: #ED6DA4;
+            --mova-yellow: #FFD966;
+        }
+
+        body {
+            background-color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Manrope', sans-serif;
+            padding: 20px;
+        }
+
+        .post-card {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            border-radius: 40px;
+            border: 4px solid #fff;
+        }
+
+        .header-bg {
+            background: #fff;
+            padding: 35px 20px 20px;
+            text-align: center;
+        }
+
+        .logo-container {
+            width: 240px;
+            margin: 0 auto 10px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .logo-fallback {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 32px;
+            display: flex;
+        }
+        .logo-mova { color: var(--mova-blue); }
+        .logo-rudno { color: var(--mova-pink); }
+
+        .language-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            border: 1px solid transparent;
+        }
+
+        .bg-ua { background-color: #f0f9ff; border-color: #e0f2fe; }
+        .bg-en { background-color: #fff1f8; border-color: #ffe4f1; }
+        .bg-jp { background-color: #fefce8; border-color: #fef9c3; }
+
+        .cta-box {
+            background: linear-gradient(135deg, var(--mova-pink) 0%, #d65a8d 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 24px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.5rem;
+            box-shadow: 0 12px 24px -8px rgba(237, 109, 164, 0.5);
+        }
+
+        .ai-sparkle {
+            background: linear-gradient(90deg, var(--mova-blue), var(--mova-pink));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .ai-trigger {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 18px;
+            padding: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .ai-trigger:hover {
+            border-color: var(--mova-blue);
+            background: #fff;
+        }
+
+        #aiPanel {
+            display: none;
+            background: #f0f9ff;
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 1px solid #bae6fd;
+        }
+
+        .input-style {
+            width: 100%;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        .btn-generate {
+            background: var(--mova-blue);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            padding: 10px;
+        }
+        
+        .dot { width: 6px; height: 6px; background: var(--mova-blue); border-radius: 50%; animation: bounce 0.5s infinite alternate; }
+        @keyframes bounce { to { opacity: 0.3; transform: translateY(-4px); } }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 50;
+        }
+        .modal-backdrop.is-open { display: flex; }
+        .modal-card {
+            width: 100%;
+            max-width: 520px;
+            background: #fff;
+            border-radius: 28px;
+            box-shadow: 0 40px 100px -30px rgba(0,0,0,0.35);
+            overflow: hidden;
+            border: 1px solid rgba(226,232,240,0.9);
+        }
+        .modal-head {
+            padding: 18px 18px 14px;
+            background: linear-gradient(135deg, #fff 0%, #f8fafc 100%);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .modal-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: #0f172a;
+        }
+        .modal-subtitle { color: #64748b; font-size: 0.8rem; font-weight: 700; margin-top: 4px; }
+        .modal-body { padding: 16px 18px 18px; }
+        .field-label { font-size: 0.72rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 6px; display: block; }
+        .input-style:focus { border-color: #7dd3fc; box-shadow: 0 0 0 4px rgba(125,211,252,0.25); }
+        .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-secondary {
+            width: 100%;
+            padding: 12px;
+            border-radius: 14px;
+            font-weight: 800;
+            background: #f1f5f9;
+            color: #0f172a;
+            border: 1px solid #e2e8f0;
+        }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            border-radius: 14px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--mova-blue) 0%, #3aa7cc 100%);
+            color: #fff;
+            box-shadow: 0 14px 26px -12px rgba(89,193,224,0.6);
+        }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <div class="post-card">
+        <div class="header-bg">
+            <div class="logo-container" id="logoContainer">
+                <img src="img/logo.jpg" alt="MovaRudno" class="logo-img" onerror="handleLogoError(this)">
+            </div>
+            <h1 class="text-lg font-extrabold text-slate-700 tracking-wider uppercase mt-4">Набір на репетиторство</h1>
+            <p class="text-slate-400 text-xs font-bold mt-1">📍 Центр Рудна • Затишний кабінет</p>
+        </div>
+
+        <div class="px-8 pb-8 pt-2">
+            <!-- Список мов -->
+            <div class="mb-6">
+                <div class="language-item bg-ua">
+                    <span class="text-2xl">🇺🇦</span>
+                    <div>
+                        <p class="font-bold text-slate-800">Українська мова</p>
+                        <p class="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Шкільна програма • Грамотність</p>
+                    </div>
+                </div>
+
+                <div class="language-item bg-en">
+                    <span class="text-2xl">🇬🇧</span>
+                    <div>
+                        <p class="font-bold text-slate-800">Англійська мова</p>
+                        <p class="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Speaking • Grammar • School Program</p>
+                    </div>
+                </div>
+
+                <div class="language-item bg-jp">
+                    <span class="text-2xl">🇯🇵</span>
+                    <div>
+                        <p class="font-bold text-slate-800">Японська мова</p>
+                        <p class="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Аніме • Кандзі • Світ Азії</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопка: підібрати програму -->
+            <div class="mb-6">
+                <button id="openProgramFormBtn" class="ai-trigger w-full" type="button">
+                    <span class="ai-sparkle">🤖 Підібрати програму навчання</span>
+                </button>
+            </div>
+            <div class="cta-box mb-4">
+                097 185 01 42
+            </div>
+            <div class="text-center">
+                <p class="text-[10px] text-slate-400 font-black uppercase tracking-[0.2em]">
+                    Viber • Telegram • Direct
+                </p>
+                <p class="text-[11px] text-indigo-400 font-bold mt-2">Якість, яку ви відчуєте з першого уроку!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Program form -->
+    <div id="programModal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="programModalTitle">
+            <div class="modal-head">
+                <div class="modal-title" id="programModalTitle">Підібрати програму навчання</div>
+                <div class="modal-subtitle">Заповніть форму — ми отримаємо дані на пошту</div>
+            </div>
+            <!-- Hidden iframe to prevent redirects when posting -->
+            <iframe id="programSubmitFrame" name="programSubmitFrame" class="hidden" title="program submit"></iframe>
+
+            <form id="programForm" class="modal-body" method="POST" target="programSubmitFrame">
+                <!-- FormSubmit controls -->
+                <input type="hidden" name="_subject" id="fs_subject" value="Заявка: підібрати програму навчання">
+                <input type="hidden" name="_template" value="table">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off">
+
+                <label class="field-label" for="parentName">Ваше ім’я</label>
+                <input id="parentName" name="Ваше ім’я" class="input-style" type="text" placeholder="Напр: Яна" autocomplete="name" required>
+
+                <label class="field-label" for="childName">Ім’я дитини</label>
+                <input id="childName" name="Ім’я дитини" class="input-style" type="text" placeholder="Напр: Марійка" required>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="field-label" for="childAge">Вік дитини</label>
+                        <input id="childAge" name="Вік дитини" class="input-style" type="number" inputmode="numeric" min="1" max="18" placeholder="Напр: 10" required>
+                    </div>
+                    <div>
+                        <label class="field-label" for="phone">Номер телефону</label>
+                        <input id="phone" name="Телефон" class="input-style" type="tel" inputmode="tel" placeholder="Напр: +380971850142" autocomplete="tel" required>
+                    </div>
+                </div>
+
+                <label class="field-label" for="language">Мова</label>
+                <select id="language" name="Мова" class="input-style bg-white" required>
+                    <option value="" selected disabled>Оберіть мову</option>
+                    <option value="Українська мова">Українська мова</option>
+                    <option value="Англійська мова">Англійська мова</option>
+                    <option value="Японська мова">Японська мова</option>
+                </select>
+
+                <div class="btn-row">
+                    <button id="cancelProgramFormBtn" class="btn-secondary" type="button">Скасувати</button>
+                    <button id="submitProgramFormBtn" class="btn-primary" type="submit">Підтвердити</button>
+                </div>
+
+                <div id="programFormStatus" class="hidden mt-3 p-3 rounded-2xl text-[11px] font-bold border"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function handleLogoError(img) {
+            const container = document.getElementById('logoContainer');
+            container.innerHTML = `
+                <div class="logo-fallback">
+                    <span class="logo-mova">Mova</span><span class="logo-rudno">Rudno</span>
+                </div>
+            `;
+        }
+
+        const EMAIL_TO = "yanalozynska@gmail.com";
+
+        function openProgramModal() {
+            const modal = document.getElementById('programModal');
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            const first = document.getElementById('parentName');
+            setTimeout(() => first?.focus(), 0);
+        }
+
+        function closeProgramModal() {
+            const modal = document.getElementById('programModal');
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        function setProgramFormStatus(kind, text) {
+            const el = document.getElementById('programFormStatus');
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.remove('bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
+            el.classList.remove('bg-rose-50', 'border-rose-200', 'text-rose-700');
+            el.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-700');
+
+            if (kind === 'success') el.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
+            else if (kind === 'error') el.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
+            else el.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-700');
+
+            el.textContent = text;
+        }
+
+        async function trySendViaFormSubmitAjax({ parentName, childName, childAge, phone, language }) {
+            const url = `https://formsubmit.co/ajax/${EMAIL_TO}`;
+            const payload = {
+                _subject: `Заявка: підібрати програму навчання (${language})`,
+                _template: "table",
+                _captcha: "false",
+                "Ваше ім’я": parentName,
+                "Ім’я дитини": childName,
+                "Вік дитини": childAge,
+                "Телефон": phone,
+                "Мова": language
+            };
+
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                let extra = "";
+                try {
+                    const data = await res.json();
+                    extra = data?.message ? ` (${data.message})` : "";
+                } catch (_) {}
+                throw new Error(`FormSubmit error${extra}`);
+            }
+        }
+
+        function prepareFormSubmitAction(language) {
+            const form = document.getElementById('programForm');
+            if (!form) return;
+            // Don't encode the email in the path for maximum compatibility
+            form.action = `https://formsubmit.co/${EMAIL_TO}`;
+            const subj = document.getElementById('fs_subject');
+            if (subj) subj.value = `Заявка: підібрати програму навчання (${language})`;
+        }
+
+        function normalizePhone(phone) {
+            return phone.replace(/[^\d+]/g, '').trim();
+        }
+
+        document.getElementById('openProgramFormBtn')?.addEventListener('click', openProgramModal);
+        document.getElementById('cancelProgramFormBtn')?.addEventListener('click', closeProgramModal);
+
+        document.getElementById('programModal')?.addEventListener('click', (e) => {
+            if (e.target?.id === 'programModal') closeProgramModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeProgramModal();
+        });
+
+        document.getElementById('programForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const parentName = document.getElementById('parentName').value.trim();
+            const childName = document.getElementById('childName').value.trim();
+            const childAge = document.getElementById('childAge').value.trim();
+            const phoneRaw = document.getElementById('phone').value.trim();
+            const phone = normalizePhone(phoneRaw);
+            const language = document.getElementById('language').value;
+            const submitBtn = document.getElementById('submitProgramFormBtn');
+
+            if (!parentName || !childName || !childAge || !phone || !language) {
+                alert("Будь ласка, заповніть усі поля.");
+                return;
+            }
+
+            try {
+                submitBtn && (submitBtn.disabled = true);
+                setProgramFormStatus('info', 'Відправляємо заявку…');
+                // 1) Best effort: AJAX gives real success/fail signal (works when page is http/https)
+                try {
+                    await trySendViaFormSubmitAjax({ parentName, childName, childAge, phone, language });
+                    setProgramFormStatus('success', 'Готово! Заявку відправлено ✅');
+                    document.getElementById('programForm')?.reset();
+                    setTimeout(() => closeProgramModal(), 900);
+                    return;
+                } catch (_) {
+                    // ignore and fallback to iframe POST (often needed for file://)
+                }
+
+                // 2) Fallback: iframe POST (no redirect). We cannot verify delivery from here.
+                prepareFormSubmitAction(language);
+                document.getElementById('programForm')?.submit();
+                setProgramFormStatus('info', 'Заявку відправлено. Якщо це перший раз — підтвердіть лист від FormSubmit у пошті (Inbox/Spam), і тоді почнуть приходити заявки.');
+                document.getElementById('programForm')?.reset();
+                setTimeout(() => closeProgramModal(), 1400);
+            } catch (err) {
+                setProgramFormStatus('error', 'Помилка відправки. Перевірте інтернет і підтвердження пошти FormSubmit (лист у Inbox/Spam).');
+            } finally {
+                submitBtn && (submitBtn.disabled = false);
+            }
+        });
+    </script>
+</body>
+</html>
